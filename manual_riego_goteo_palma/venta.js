@@ -16,7 +16,7 @@
     $('precio').innerHTML = enLanzamiento() ? `<s>${cop(V.precioNormal)}</s>${cop(p)} <span class="desc">↓ ${dto}%</span>` : cop(p);
     const poner = (id, html) => { if ($(id)) $(id).innerHTML = html; };
     if (!enLanzamiento()) document.querySelectorAll('.solo-lanz').forEach((e) => { e.hidden = true; e.style.display = 'none'; });   // pasado el 7 de nov se ocultan los textos del lanzamiento
-    poner('precio2', cop(p + extraPedido())); poner('precio-cta', `<b>${cop(p)}</b>`);
+    poner('precio2', cop(p + extraPedido())); poner('precio-barra-b', '$' + (p + extraPedido()).toLocaleString('es-CO')); poner('precio-cta', `<b>${cop(p)}</b>`);
     poner('precio-linea', '$' + p.toLocaleString('es-CO')); poner('precio-barra', '$' + p.toLocaleString('es-CO')); poner('precio-port', '$' + p.toLocaleString('es-CO'));
   }
 
@@ -131,7 +131,7 @@
     }).catch(() => {});
     x.caja.addEventListener('change', () => {
       const b = $('comprar'); if (!b.disabled) b.innerHTML = textoBoton();
-      if ($('precio2')) $('precio2').textContent = cop(totalActual());
+      if ($('precio-barra-b')) $('precio-barra-b').textContent = '$' + totalActual().toLocaleString('es-CO');
       const inc = document.querySelector('.pedido .inc'); if (inc) { inc.dataset.base = inc.dataset.base || inc.textContent; inc.textContent = inc.dataset.base + marcados().map((m) => ' · + ' + m.nombre).join(''); }
       if (x.caja.checked && window.clarity) clarity('event', 'bump_' + x.id);
       if (V.pagosUrl) pedirFirma().catch(() => {});

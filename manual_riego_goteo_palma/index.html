@@ -357,8 +357,6 @@ fbq('track', 'ViewContent', { content_name: 'Manual Visual de Riego por Goteo en
     </div>
 
     <div id="form">
-      <h4>Detalle del pedido</h4>
-      <div class="pedido"><span>Manual Visual de Riego por Goteo en Palma de Aceite<span class="inc">+ Bono 1 calculadora · Bono 2 formatos · Bono 3 guía de campo · Bono 4 kit QGIS + EPANET</span></span><span id="precio2"></span></div>
       <div class="bump" data-id="BH" data-nombre="Excel de Balance Hídrico y Riego" data-precio="19900" hidden>
         <label><input type="checkbox"><span><span class="flecha">➜</span> Sí, agrega el <b>Excel de Balance Hídrico y Riego</b> por solo <span class="precio-bump">+$19.900</span> <s>$39.900</s></span></label>
         <p>Escribes cuánto llovió y te dice qué tan húmeda está la tierra y qué lotes regar hoy. Es el complemento del manual para el día a día del riego. Este precio solo aplica si lo agregas ahora, junto con el manual. <b>Si solo quieres el manual, desmarca la casilla.</b></p>
@@ -393,7 +391,7 @@ fbq('track', 'ViewContent', { content_name: 'Manual Visual de Riego por Goteo en
 </main>
 
 <script src="config.js?v=2612011700"></script>
-<script src="venta.js?v=2612011710"></script>
+<script src="venta.js?v=2612011720"></script>
 <style>
   .barra-compra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -4px 18px rgba(0,0,0,.15); transition: transform .25s; }
@@ -411,16 +409,16 @@ fbq('track', 'ViewContent', { content_name: 'Manual Visual de Riego por Goteo en
   // Barra fija: abre el mismo pago que el botón principal. Se esconde cuando el botón principal está a la vista.
   (function () {
     var barra = document.getElementById('barra-compra'), comprar = document.getElementById('comprar');
-    // Lleva al detalle del pedido (con la oferta de agregar el Excel) en vez de saltar directo a Wompi
+    // Lleva a la compra mostrando la portada, el título y el precio (debajo del contador), con la oferta del Excel a la vista
     document.getElementById('comprar-barra').addEventListener('click', function () {
-      var bump = document.querySelector('.bump:not([hidden])'), meta = bump || document.getElementById('form');
-      meta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var c = document.getElementById('compra'), b = document.getElementById('barra'), bump = document.querySelector('.bump:not([hidden])');
+      var alto = 0; if (b && getComputedStyle(b).display !== 'none') [b].concat([].slice.call(b.querySelectorAll('*'))).forEach(function (e) { alto = Math.max(alto, e.getBoundingClientRect().bottom); });
+      var ir = function (modo) { window.scrollTo({ top: c.getBoundingClientRect().top + window.pageYOffset - alto - 12, behavior: modo }); };
+      ir('smooth'); setTimeout(function () { ir('auto'); }, 900);   // corrige si la página se movió mientras bajaba
       if (bump) { bump.classList.remove('resaltar'); void bump.offsetWidth; bump.classList.add('resaltar'); }
       if (window.clarity) clarity('event', 'barra_a_pedido');
     });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { barra.classList.toggle('oculta', es[0].isIntersecting); }).observe(comprar);
-    // La barra muestra el total del pedido (con o sin el Excel agregado)
-    setInterval(function () { var t = document.getElementById('precio2'); if (t && t.textContent) document.getElementById('precio-barra-b').textContent = t.textContent.replace(' COP', ''); }, 700);
   })();
 </script>
 </body>
