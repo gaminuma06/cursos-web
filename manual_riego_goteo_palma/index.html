@@ -119,6 +119,12 @@
   .metodo small { display:block; font-weight:400; color:var(--gris); }
   .pedido { border:1.5px solid #c8c8c8; border-radius:8px; padding:14px 16px; display:flex; justify-content:space-between; gap:12px; font-weight:700; }
   .pedido .inc { display:block; font-weight:400; font-size:14px; color:var(--gris); }
+  .bump { margin-top:16px; border:2px dashed #E0672B; background:#fff8f1; border-radius:8px; padding:14px 16px; }
+  .bump label { display:flex; gap:12px; align-items:flex-start; cursor:pointer; font-weight:700; line-height:1.35; }
+  .bump input { flex:none; width:24px; height:24px; margin:2px 0 0; accent-color:#16a34a; }
+  .bump .flecha { color:#E0672B; }
+  .bump .precio-bump { color:#16a34a; white-space:nowrap; } .bump s { color:#999; font-weight:400; }
+  .bump p { margin:8px 0 0 36px; font-size:14.5px; color:#444; line-height:1.45; }
   .comprar { width:100%; margin-top:22px; background:#16a34a; color:#fff; border:0; border-radius:6px; padding:16px; font:700 clamp(22px, 5vw, 28px) 'Open Sans', sans-serif; cursor:pointer; }
   .comprar:disabled { opacity:.6; cursor:wait; }
   .seguro { text-align:center; color:var(--gris); margin-top:14px; }
@@ -351,12 +357,16 @@ fbq('track', 'ViewContent', { content_name: 'Manual Visual de Riego por Goteo en
     <div id="form">
       <h4>Detalle del pedido</h4>
       <div class="pedido"><span>Manual Visual de Riego por Goteo en Palma de Aceite<span class="inc">+ Bono 1 calculadora · Bono 2 formatos · Bono 3 guía de campo · Bono 4 kit QGIS + EPANET</span></span><span id="precio2"></span></div>
+      <div class="bump" data-id="BH" data-nombre="Excel de Balance Hídrico y Riego" data-precio="19900" hidden>
+        <label><input type="checkbox"><span><span class="flecha">➜</span> Sí, agrega el <b>Excel de Balance Hídrico y Riego</b> por solo <span class="precio-bump">+$19.900</span> <s>$39.900</s></span></label>
+        <p>Escribes cuánto llovió y te dice qué tan húmeda está la tierra y qué lotes regar hoy. Es el complemento del manual para el día a día del riego. Este precio solo aplica si lo agregas ahora, junto con el manual.</p>
+      </div>
       <button class="comprar" id="comprar" type="button"><span class="ico-w">🔒</span> Pagar con Wompi</button>
       <div class="error" id="error"></div>
       <ul class="pasos-compra">
         <li><b>1.</b> Wompi te pide tu correo, nombre y celular, y eliges cómo pagar.</li>
         <li><b>2.</b> Pagas con tarjeta, PSE, Nequi o botón Bancolombia.</li>
-        <li><b>3.</b> En minutos te llegan 2 correos: primero el manual y luego los 4 bonos.</li>
+        <li><b>3.</b> En minutos te llegan 2 correos: primero el manual y luego los 4 bonos (lo que agregues al pedido te llega en otro correo).</li>
       </ul>
       <p class="seguro" style="margin-top:12px">✅ <b style="font-size:16px;color:#16a34a">Garantía de 7 días</b>: si no te sirve, te devolvemos tu dinero.</p>
       <div class="medios"><span>💳 Tarjeta</span><span>🏦 PSE</span><span>📱 Nequi</span><span>🟡 Bancolombia</span></div>
@@ -380,8 +390,8 @@ fbq('track', 'ViewContent', { content_name: 'Manual Visual de Riego por Goteo en
   </section>
 </main>
 
-<script src="config.js?v=2611051900"></script>
-<script src="venta.js?v=2611051900"></script>
+<script src="config.js?v=2612011700"></script>
+<script src="venta.js?v=2612011700"></script>
 <style>
   .barra-compra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -4px 18px rgba(0,0,0,.15); transition: transform .25s; }

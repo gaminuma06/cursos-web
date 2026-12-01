@@ -106,10 +106,32 @@
   // Botón de pago: Apps Script firma el monto (el secreto de integridad nunca llega al navegador) y se abre el widget de Wompi
   // Pago: página de Wompi a pantalla completa (rápida y con scroll normal en celular y PC).
   // La firma se pide al servidor propio (pagos.adanarias.com) apenas abre la landing, para que el clic sea instantáneo.
-  let firma = null;
-  const pedirFirma = () => firma || (firma = fetch(V.pagosUrl + '/firmar?producto=' + (V.codigo || 'RP'))
+  // Agregar al pedido (order bumps): cada casilla suma un producto. El servidor firma el combo RP + lo marcado (RPBH, RPFP, RPBHFP).
+  const bumps = [...document.querySelectorAll('.bump[data-id]')].map((el) => ({ el, id: el.dataset.id, nombre: el.dataset.nombre, precio: +el.dataset.precio, caja: el.querySelector('input') }));
+  const marcados = () => bumps.filter((x) => !x.el.hidden && x.caja.checked);
+  const codigoPago = () => (V.codigo || 'RP') + marcados().map((x) => x.id).join('');
+  const totalActual = () => precioActual() + marcados().reduce((t, x) => t + x.precio, 0);
+  const firmas = {};
+  const pedirFirma = () => { const c = codigoPago(); return firmas[c] || (firmas[c] = fetch(V.pagosUrl + '/firmar?producto=' + c)
     .then((x) => x.json()).then((r) => { if (!r.ok) throw new Error(r.error); return r; })
-    .catch((e) => { firma = null; throw e; }));
+    .catch((e) => { delete firmas[c]; throw e; })); };
+  const textoBoton = () => '<span class="ico-w">🔒</span> Comprar ahora · $' + totalActual().toLocaleString('es-CO');
+  // Cada casilla solo aparece si el servidor ya conoce ese combo y confirma su precio (si no, no se ofrece).
+  bumps.forEach((x) => {
+    x.el.hidden = true;
+    if (V.pagosUrl) fetch(V.pagosUrl + '/precios?producto=' + (V.codigo || 'RP') + x.id).then((r) => r.json()).then((r) => {
+      if (!r.ok || !r.extra) return;
+      x.precio = r.extra; x.el.hidden = false;
+      x.el.querySelectorAll('.precio-bump').forEach((e) => { e.textContent = '+$' + r.extra.toLocaleString('es-CO'); });
+    }).catch(() => {});
+    x.caja.addEventListener('change', () => {
+      const b = $('comprar'); if (!b.disabled) b.innerHTML = textoBoton();
+      if ($('precio2')) $('precio2').textContent = cop(totalActual());
+      const inc = document.querySelector('.pedido .inc'); if (inc) { inc.dataset.base = inc.dataset.base || inc.textContent; inc.textContent = inc.dataset.base + marcados().map((m) => ' · + ' + m.nombre).join(''); }
+      if (x.caja.checked && window.clarity) clarity('event', 'bump_' + x.id);
+      if (V.pagosUrl) pedirFirma().catch(() => {});
+    });
+  });
   if (V.pagosUrl) setTimeout(() => pedirFirma().catch(() => {}), 800);
 
   // Marcas de Meta del navegador: _fbc (clic en un anuncio) y _fbp (este navegador). Viajan con el pedido
@@ -143,16 +165,16 @@
     error('');
     if (!V.wompiLlavePublica || !V.pagosUrl) return error('Los pagos se están configurando. Vuelve en unas horas o escríbenos.');
     if (window.clarity) clarity('event', 'clic_comprar');
-    if (window.gtag) gtag('event', 'begin_checkout', { value: precioActual(), currency: 'COP', items: [{ item_id: 'RP', item_name: 'Manual de riego por goteo en palma' }] });
-    if (window.fbq) fbq('track', 'InitiateCheckout', { value: precioActual(), currency: 'COP', content_name: 'Manual Visual de Riego por Goteo en Palma', variante: window.VARIANTE || 'a' });
+    if (window.gtag) gtag('event', 'begin_checkout', { value: totalActual(), currency: 'COP', items: [{ item_id: 'RP', item_name: 'Manual de riego por goteo en palma' }].concat(marcados().map((m) => ({ item_id: m.id, item_name: m.nombre }))) });
+    if (window.fbq) fbq('track', 'InitiateCheckout', { value: totalActual(), currency: 'COP', content_name: 'Manual Visual de Riego por Goteo en Palma', variante: window.VARIANTE || 'a' });
     const b = $('comprar'); b.disabled = true; b.textContent = 'Abriendo el pago seguro…';
     try {
       irAlCheckout(await pedirFirma());
     } catch (e) {
       error('No pudimos abrir el pago. Revisa tu conexión e intenta de nuevo, o escríbenos.');
-      b.disabled = false; b.innerHTML = '<span class="ico-w">🔒</span> Comprar ahora · ' + '$' + precioActual().toLocaleString('es-CO');
+      b.disabled = false; b.innerHTML = textoBoton();
     }
   });
   // Si el cliente vuelve con el botón "atrás", el botón queda listo otra vez
-  addEventListener('pageshow', () => { const b = $('comprar'); b.disabled = false; b.innerHTML = '<span class="ico-w">🔒</span> Comprar ahora · ' + '$' + precioActual().toLocaleString('es-CO'); });
+  addEventListener('pageshow', () => { const b = $('comprar'); b.disabled = false; b.innerHTML = textoBoton(); });
 })();

@@ -205,13 +205,19 @@ fbq('track', 'PageView');
     }
   });
 
+  // Combos (agregar al pedido): RB- manual + Balance hídrico, RF- manual + Fertilización, RT- los tres. El servidor los entrega en hasta 1 minuto.
+  const COMBOS = { 'RB-': ['BH'], 'RF-': ['FP'], 'RT-': ['BH', 'FP'] };
+  const NOMBRES = { BH: 'Excel de Balance Hídrico y Riego', FP: 'Plan de fertilización de palma' };
+  const extras = (t) => { const r = String(t && t.reference || ''); const k = Object.keys(COMBOS).find((p) => r.indexOf(p) === 0); return k ? COMBOS[k] : []; };
+  const esCombo = (t) => extras(t).length > 0;
+
   // Reporte de la compra al píxel de Meta (una sola vez por transacción en este navegador)
   function compraMeta(t) {
     let marcadas = []; try { marcadas = JSON.parse(localStorage.getItem('compras_meta') || '[]'); } catch (e) {}
     if (!window.fbq || marcadas.indexOf(t.id) >= 0) return;
-    if (window.gtag) gtag('event', 'purchase', { transaction_id: t.reference, value: t.amount_in_cents / 100, currency: 'COP', items: [{ item_id: 'RP', item_name: 'Manual de riego por goteo en palma' }] });
-    if (window.clarity) clarity('event', 'compra');
-    fbq('track', 'Purchase', { value: t.amount_in_cents / 100, currency: 'COP', content_name: 'Manual Visual de Riego por Goteo en Palma', content_type: 'product', variante: (function () { try { return localStorage.getItem('ab_manual') || 'a'; } catch (e) { return 'a'; } })() }, { eventID: t.reference });
+    if (window.gtag) gtag('event', 'purchase', { transaction_id: t.reference, value: t.amount_in_cents / 100, currency: 'COP', items: [{ item_id: 'RP', item_name: 'Manual de riego por goteo en palma' }].concat(extras(t).map((x) => ({ item_id: x, item_name: NOMBRES[x] }))) });
+    if (window.clarity) clarity('event', esCombo(t) ? 'compra_combo' : 'compra');
+    fbq('track', 'Purchase', { value: t.amount_in_cents / 100, currency: 'COP', content_name: esCombo(t) ? 'Manual de Riego + ' + extras(t).join(' + ') : 'Manual Visual de Riego por Goteo en Palma', content_type: 'product', variante: (function () { try { return localStorage.getItem('ab_manual') || 'a'; } catch (e) { return 'a'; } })() }, { eventID: t.reference });
     try { marcadas.push(t.id); localStorage.setItem('compras_meta', JSON.stringify(marcadas)); } catch (e) {}
   }
   // El cliente volvió del pago: el servidor propio verifica la transacción con Wompi y entrega
@@ -224,7 +230,7 @@ fbq('track', 'PageView');
       const t = r.data; $('ref').textContent = 'Referencia de tu compra: ' + t.reference;
       const nombre = t.customer_data && t.customer_data.full_name ? t.customer_data.full_name.split(' ')[0] : '';
       cliente = { email: t.customer_email, full_name: t.customer_data && t.customer_data.full_name, phone_number: t.customer_data && t.customer_data.phone_number };
-      if (t.status === 'APPROVED') { compraMeta(t); confirmar(); fijar('✅', '¡Pago aprobado!', 'Gracias por tu compra' + (nombre ? ', ' + nombre : '') + '. Tu manual ya va en camino a tu correo.', true); }
+      if (t.status === 'APPROVED') { compraMeta(t); confirmar(); fijar('✅', '¡Pago aprobado!', 'Gracias por tu compra' + (nombre ? ', ' + nombre : '') + (esCombo(t) ? '. Tu manual y ' + extras(t).map((x) => 'el ' + NOMBRES[x]).join(' y ') + ' te llegan al correo en 1 o 2 minutos.' : '. Tu manual ya va en camino a tu correo.'), true); if (extras(t).indexOf('BH') >= 0) $('complemento').hidden = true; }
       else if (t.status === 'PENDING' && intento < 40) { if (intento === 0) fijar('⏳', 'Confirmando tu pago…', 'Tu banco está aprobando el pago. No cierres esta página.', false); setTimeout(() => revisar(intento + 1), 3000); }
       else if (t.status === 'PENDING') fijar('⏳', 'Pago en proceso', 'Tu banco aún no confirma el pago. Cuando lo apruebe, te llega el manual a tu correo.', false);
       else fijar('⚠️', 'El pago no se completó', 'No se hizo ningún cobro. Puedes intentarlo de nuevo cuando quieras.', false, true);
