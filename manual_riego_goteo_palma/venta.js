@@ -7,13 +7,16 @@
   const enLanzamiento = () => Date.now() < fin;
   const precioActual = () => (enLanzamiento() ? V.precio : V.precioNormal);
 
+  // Suma de lo agregado al pedido (casillas visibles y marcadas)
+  function extraPedido() { return [...document.querySelectorAll('.bump:not([hidden]) input:checked')].reduce((t, c) => t + (+c.closest('.bump').dataset.precio || 0), 0); }
+
   function pintarPrecio() {
     const p = precioActual();
     const dto = Math.round((1 - V.precio / V.precioNormal) * 100);
     $('precio').innerHTML = enLanzamiento() ? `<s>${cop(V.precioNormal)}</s>${cop(p)} <span class="desc">↓ ${dto}%</span>` : cop(p);
     const poner = (id, html) => { if ($(id)) $(id).innerHTML = html; };
     if (!enLanzamiento()) document.querySelectorAll('.solo-lanz').forEach((e) => { e.hidden = true; e.style.display = 'none'; });   // pasado el 7 de nov se ocultan los textos del lanzamiento
-    poner('precio2', cop(p)); poner('precio-cta', `<b>${cop(p)}</b>`);
+    poner('precio2', cop(p + extraPedido())); poner('precio-cta', `<b>${cop(p)}</b>`);
     poner('precio-linea', '$' + p.toLocaleString('es-CO')); poner('precio-barra', '$' + p.toLocaleString('es-CO')); poner('precio-port', '$' + p.toLocaleString('es-CO'));
   }
 
@@ -121,8 +124,10 @@
     x.el.hidden = true;
     if (V.pagosUrl) fetch(V.pagosUrl + '/precios?producto=' + (V.codigo || 'RP') + x.id).then((r) => r.json()).then((r) => {
       if (!r.ok || !r.extra) return;
-      x.precio = r.extra; x.el.hidden = false;
+      x.precio = r.extra; x.el.dataset.precio = r.extra; x.el.hidden = false;
       x.el.querySelectorAll('.precio-bump').forEach((e) => { e.textContent = '+$' + r.extra.toLocaleString('es-CO'); });
+      // Decisión de Adan (1-dic): la oferta llega marcada; el total se ve en el botón y desmarcar lo cambia al instante.
+      x.caja.checked = true; x.caja.dispatchEvent(new Event('change'));
     }).catch(() => {});
     x.caja.addEventListener('change', () => {
       const b = $('comprar'); if (!b.disabled) b.innerHTML = textoBoton();

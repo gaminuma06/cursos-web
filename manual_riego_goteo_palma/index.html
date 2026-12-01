@@ -361,7 +361,7 @@ fbq('track', 'ViewContent', { content_name: 'Manual Visual de Riego por Goteo en
       <div class="pedido"><span>Manual Visual de Riego por Goteo en Palma de Aceite<span class="inc">+ Bono 1 calculadora · Bono 2 formatos · Bono 3 guía de campo · Bono 4 kit QGIS + EPANET</span></span><span id="precio2"></span></div>
       <div class="bump" data-id="BH" data-nombre="Excel de Balance Hídrico y Riego" data-precio="19900" hidden>
         <label><input type="checkbox"><span><span class="flecha">➜</span> Sí, agrega el <b>Excel de Balance Hídrico y Riego</b> por solo <span class="precio-bump">+$19.900</span> <s>$39.900</s></span></label>
-        <p>Escribes cuánto llovió y te dice qué tan húmeda está la tierra y qué lotes regar hoy. Es el complemento del manual para el día a día del riego. Este precio solo aplica si lo agregas ahora, junto con el manual.</p>
+        <p>Escribes cuánto llovió y te dice qué tan húmeda está la tierra y qué lotes regar hoy. Es el complemento del manual para el día a día del riego. Este precio solo aplica si lo agregas ahora, junto con el manual. <b>Si solo quieres el manual, desmarca la casilla.</b></p>
       </div>
       <button class="comprar" id="comprar" type="button"><span class="ico-w">🔒</span> Pagar con Wompi</button>
       <div class="error" id="error"></div>
@@ -393,7 +393,7 @@ fbq('track', 'ViewContent', { content_name: 'Manual Visual de Riego por Goteo en
 </main>
 
 <script src="config.js?v=2612011700"></script>
-<script src="venta.js?v=2612011700"></script>
+<script src="venta.js?v=2612011710"></script>
 <style>
   .barra-compra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; box-shadow: 0 -4px 18px rgba(0,0,0,.15); transition: transform .25s; }
@@ -404,7 +404,7 @@ fbq('track', 'ViewContent', { content_name: 'Manual Visual de Riego por Goteo en
   body { padding-bottom: 84px; }
 </style>
 <div class="barra-compra" id="barra-compra">
-  <div class="bc-precio">Manual + 4 bonos<b id="precio-barra-b">$39.900</b></div>
+  <div class="bc-precio">Tu pedido<b id="precio-barra-b">$39.900</b></div>
   <button type="button" id="comprar-barra">🔒 Comprar ahora</button>
 </div>
 <script>
@@ -419,7 +419,8 @@ fbq('track', 'ViewContent', { content_name: 'Manual Visual de Riego por Goteo en
       if (window.clarity) clarity('event', 'barra_a_pedido');
     });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { barra.classList.toggle('oculta', es[0].isIntersecting); }).observe(comprar);
-    setInterval(function () { var p = document.getElementById('precio-linea') || document.getElementById('precio2'); var t = window.VENTA && window.VENTA.precio; if (t) document.getElementById('precio-barra-b').textContent = '$' + t.toLocaleString('es-CO'); }, 1500);
+    // La barra muestra el total del pedido (con o sin el Excel agregado)
+    setInterval(function () { var t = document.getElementById('precio2'); if (t && t.textContent) document.getElementById('precio-barra-b').textContent = t.textContent.replace(' COP', ''); }, 700);
   })();
 </script>
 </body>
