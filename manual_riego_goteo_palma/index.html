@@ -119,6 +119,8 @@
   .metodo small { display:block; font-weight:400; color:var(--gris); }
   .pedido { border:1.5px solid #c8c8c8; border-radius:8px; padding:14px 16px; display:flex; justify-content:space-between; gap:12px; font-weight:700; }
   .pedido .inc { display:block; font-weight:400; font-size:14px; color:var(--gris); }
+  .bump.resaltar { animation:resaltar 1.6s ease 2; }
+  @keyframes resaltar { 0%,100% { box-shadow:0 0 0 0 rgba(224,103,43,0); } 50% { box-shadow:0 0 0 8px rgba(224,103,43,.35); } }
   .bump { margin-top:16px; border:2px dashed #E0672B; background:#fff8f1; border-radius:8px; padding:14px 16px; }
   .bump label { display:flex; gap:12px; align-items:flex-start; cursor:pointer; font-weight:700; line-height:1.35; }
   .bump input { flex:none; width:24px; height:24px; margin:2px 0 0; accent-color:#16a34a; }
@@ -409,7 +411,13 @@ fbq('track', 'ViewContent', { content_name: 'Manual Visual de Riego por Goteo en
   // Barra fija: abre el mismo pago que el botón principal. Se esconde cuando el botón principal está a la vista.
   (function () {
     var barra = document.getElementById('barra-compra'), comprar = document.getElementById('comprar');
-    document.getElementById('comprar-barra').addEventListener('click', function () { comprar.click(); });
+    // Lleva al detalle del pedido (con la oferta de agregar el Excel) en vez de saltar directo a Wompi
+    document.getElementById('comprar-barra').addEventListener('click', function () {
+      var bump = document.querySelector('.bump:not([hidden])'), meta = bump || document.getElementById('form');
+      meta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (bump) { bump.classList.remove('resaltar'); void bump.offsetWidth; bump.classList.add('resaltar'); }
+      if (window.clarity) clarity('event', 'barra_a_pedido');
+    });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { barra.classList.toggle('oculta', es[0].isIntersecting); }).observe(comprar);
     setInterval(function () { var p = document.getElementById('precio-linea') || document.getElementById('precio2'); var t = window.VENTA && window.VENTA.precio; if (t) document.getElementById('precio-barra-b').textContent = '$' + t.toLocaleString('es-CO'); }, 1500);
   })();
