@@ -126,8 +126,7 @@
       if (!r.ok || !r.extra) return;
       x.precio = r.extra; x.el.dataset.precio = r.extra; x.el.hidden = false;
       x.el.querySelectorAll('.precio-bump').forEach((e) => { e.textContent = '+$' + r.extra.toLocaleString('es-CO'); });
-      // Decisión de Adan (1-dic): la oferta llega marcada; el total se ve en el botón y desmarcar lo cambia al instante.
-      x.caja.checked = true; x.caja.dispatchEvent(new Event('change'));
+      // Decisión de Adan (2-dic): la oferta llega DESMARCADA; marcarla suma el extra al botón y a la barra.
     }).catch(() => {});
     x.caja.addEventListener('change', () => {
       const b = $('comprar'); if (!b.disabled) b.innerHTML = textoBoton();
